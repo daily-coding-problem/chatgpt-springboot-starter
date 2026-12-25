@@ -9,8 +9,8 @@ import lombok.NoArgsConstructor;
 import java.util.Map;
 
 /**
- * ChatRequest is used to construct request body.
- * For descriptions of all fields, please refer to <a href="https://platform.openai.com/docs/api-reference/completions/create">Create completion</a>
+ * A completion-shaped request, sent to OpenAI as a chat completion because no current model serves the completions endpoint.
+ * The prompt becomes one user message. suffix, logprobs, echo and best_of have no chat equivalent and are not sent.
  */
 @Data
 @NoArgsConstructor
@@ -54,6 +54,13 @@ public class ChatRequest {
 	private Map<String, Integer> logitBias;
 
 	private String user;
+
+	/**
+	 * Omitted when empty, because the values a model accepts differ: some refuse "none", older ones refuse the field.
+	 */
+	@JsonProperty("reasoning_effort")
+	@JsonInclude(JsonInclude.Include.NON_EMPTY)
+	private String reasoningEffort;
 
 	public ChatRequest(String model, String prompt, Integer maxTokens, Double temperature, Double topP) {
 		this.model = model;

@@ -40,5 +40,8 @@ COPY --from=layers snapshot-dependencies/ .
 COPY --from=layers spring-boot-loader/ .
 COPY --from=layers application/ .
 
+# Loopback inside the container is unreachable from a published port
+ENV SERVER_ADDRESS=0.0.0.0
+
 # Run the extracted layers
 CMD ["java", "org.springframework.boot.loader.launch.JarLauncher"]

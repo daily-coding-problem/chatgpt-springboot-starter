@@ -52,8 +52,8 @@ public class ChatGPTControllerImpl implements ChatGPTController {
 
 	@PostMapping("/generateImage")
 	@Override
-	public ResponseEntity<String> generateImage(@RequestBody String prompt) {
-		return ResponseEntity.ok(chatGPTService.generateImage(prompt));
+	public ResponseEntity<String> generateImage(@RequestBody String prompt, @RequestParam(required = false) String quality) {
+		return ResponseEntity.ok(chatGPTService.generateImage(prompt, quality));
 	}
 
 	@PostMapping("/generateImages")
@@ -61,7 +61,8 @@ public class ChatGPTControllerImpl implements ChatGPTController {
 	public ResponseEntity<List<String>> generateImages(@RequestParam String prompt,
 													   @RequestParam Integer n,
 													   @RequestParam ImageSize size,
-													   @RequestParam ImageFormat format) {
-		return ResponseEntity.ok(chatGPTService.generateImage(prompt, n, size, format));
+													   @RequestParam ImageFormat format,
+													   @RequestParam(required = false) String quality) {
+		return ResponseEntity.ok(chatGPTService.generateImage(prompt, n, size, format, quality));
 	}
 }

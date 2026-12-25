@@ -1,5 +1,6 @@
 package com.dcp.chatgpt_service.v1.models.chat;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
@@ -23,11 +24,11 @@ public class MultiChatRequest {
 	private List<MultiChatMessage> messages;
 
 	/**
-	 * The maximum number of tokens to generate in the completion.
-	 * The token count of your prompt plus max_tokens cannot exceed the model's context length.
-	 * Most models have a context length of 2048 tokens (except for the newest models, which support 4096).
+	 * The maximum number of tokens to generate, reasoning included.
+	 * Callers may still send max_tokens, which OpenAI deprecated and some reasoning models refuse.
 	 */
-	@JsonProperty("max_tokens")
+	@JsonProperty("max_completion_tokens")
+	@JsonAlias("max_tokens")
 	private Integer maxTokens;
 
 	private Double temperature;
@@ -51,6 +52,13 @@ public class MultiChatRequest {
 	private Map<String, Integer> logitBias;
 
 	private String user;
+
+	/**
+	 * Omitted when empty, because the values a model accepts differ: some refuse "none", older ones refuse the field.
+	 */
+	@JsonProperty("reasoning_effort")
+	@JsonInclude(JsonInclude.Include.NON_EMPTY)
+	private String reasoningEffort;
 
 	public MultiChatRequest(String model, List<MultiChatMessage> messages, Integer maxTokens, Double temperature, Double topP) {
 		this.model = model;
