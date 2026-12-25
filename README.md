@@ -1,4 +1,4 @@
-# ChatGPT Spring Boot Starter [![Java CI with Maven](https://github.com/daily-coding-problem/chatgpt-springboot-starter/actions/workflows/maven.yml/badge.svg)](https://github.com/daily-coding-problem/chatgpt-springboot-starter/actions/workflows/maven.yml)
+# ChatGPT Spring Boot Starter
 [![License: PolyForm Shield 1.0.0](https://img.shields.io/badge/License-PolyForm%20Shield%201.0.0-blue.svg)](https://polyformproject.org/licenses/shield/1.0.0/)
 
 ![Docker](https://img.shields.io/badge/-Docker-2496ED?style=flat-square&logo=Docker&logoColor=white)
@@ -85,13 +85,13 @@ Run the tests with the following command:
 mvn test -Dspring.profiles.active=test
 ```
 
-### Test the GitHub Actions via _Docker_
-
-To test the GitHub Actions via _Docker_, execute the following:
+Run the local checks with [Bellows](https://github.com/cinderwood-labs/bellows) from inside `flox activate`. The Flox environment provides Temurin 22 and Maven. The checks build with `mvn clean package`, then run the tests, and make no call to OpenAI:
 
 ```sh
-docker compose down -v && docker compose up --build github-action-maven-test
+bellows verify --repository daily-coding-problem/chatgpt-springboot-starter --base origin/main --profile local
 ```
+
+The hosted GitHub Actions check this replaces ran on an Ubuntu runner for every push and pull request to `main`, showed its result beside the pull request, and started by itself. Bellows runs only when you run it, on your own computer, and posts no status to GitHub.
 
 ## License
 
