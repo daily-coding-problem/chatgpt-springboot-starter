@@ -1,11 +1,11 @@
 <h1>
-  <img src="brand/logo.svg" width="44" height="44" align="absmiddle" alt=""> ChatGPT Spring Boot Starter
+  <img src="brand/logo.svg" width="44" height="44" align="absmiddle" alt=""> ChatGPT Starter
 </h1>
 
 <p>
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="brand/banner.png">
-    <img src="brand/banner.gif" width="800" alt="ChatGPT Spring Boot Starter, an HTTP API in front of OpenAI: the controller code beside the request each address takes, to send a message, continue a chat and make an image.">
+    <img src="brand/banner.gif" width="800" alt="ChatGPT Starter, an HTTP API in front of OpenAI: the controller code beside the request each address takes, to send a message, continue a chat and make an image.">
   </picture>
 </p>
 

@@ -19,23 +19,23 @@ const IMAGES = '/v1/images/generations';
 const json = value => ({ type: 'application/json', body: value });
 const text = value => ({ type: 'text/plain', body: value });
 const messages = list => '[\n' + list.map(([role, content]) =>
-  `  {"role": "${role}",\n   "content": "${content}"}`).join(',\n') + '\n]';
+  ` {"role": "${role}",\n  "content": "${content}"}`).join(',\n') + '\n]';
 
 // `calls` is the OpenAI path the service must call for the request to count as taken.
 const ITEMS = [
   { label: 'Send a message', caption: 'Plain text, or a completion request as JSON', requests: [
-    { path: 'sendMessage', calls: CHAT, ...text('Explain recursion in one sentence.') },
+    { path: 'sendMessage', calls: CHAT, ...text('Explain recursion briefly.') },
     { path: 'sendChatRequest', calls: CHAT,
-      ...json(`{\n  "model": "${CHAT_MODEL}",\n  "prompt": "Name a prime number.",\n  "max_tokens": 50\n}`) },
+      ...json(`{\n  "model": "${CHAT_MODEL}",\n  "prompt": "Name a prime.",\n  "max_tokens": 50\n}`) },
   ] },
   { label: 'Continue a chat', caption: 'Every request carries the conversation so far', requests: [
     { path: 'multiChat', calls: CHAT, ...json(messages([
-      ['user', 'What is a stack?'], ['assistant', 'Last in, first out.'], ['user', 'And a queue?']])) },
+      ['user', 'What is a set?'], ['assistant', 'No duplicates.'], ['user', 'And a list?']])) },
     { path: 'multiChatRequest', calls: CHAT,
       ...json(`{\n  "model": "${CHAT_MODEL}",\n  "messages": [\n    {"role": "user",\n     "content": "Hi"}\n  ]\n}`) },
   ] },
   { label: 'Make an image', caption: 'A prompt alone, or with a count, size and format', requests: [
-    { path: 'generateImage', calls: IMAGES, ...text('A lighthouse at dusk, in watercolor') },
+    { path: 'generateImage', calls: IMAGES, ...text('A lighthouse in watercolor') },
     { path: 'generateImages?prompt=A%20lighthouse&n=2&size=LARGE&format=BASE64', calls: IMAGES },
   ] },
 ];
@@ -108,8 +108,9 @@ async function runService() {
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const span = (cls, s) => `<span class="${cls}">${esc(s)}</span>`;
 
-// The method that takes an address, as the controller has it, with line breaks added so it fits the window.
-const WIDTH = 50;
+// The method that takes an address, from the controller: @Override is left out, and the lines are re-indented and
+// broken so they fit the window.
+const WIDTH = 45;
 function method(route) {
   const source = fs.readFileSync(path.join(ROOT, CONTROLLER), 'utf8');
   const found = source.match(new RegExp(
@@ -159,35 +160,32 @@ body{width:${W}px;height:${H}px;background:#F7F5FF;color:#211B42;font-family:G;o
 .item{height:62px;display:flex;align-items:center;font-size:31px;font-weight:500;color:#615A7E;padding-left:20px;border-radius:12px;margin-left:-4px;white-space:nowrap}
 .item.on{background:#5145DD;color:#fff;font-weight:600}
 .win{position:absolute;left:484px;top:40px;width:1076px;height:644px;border-radius:16px;overflow:hidden;border:2px solid #DDD7F4;background:#fff}
-.row{display:grid;grid-template-columns:622px 1fr}
-.row>div{padding:0 22px;min-width:0}
+.row{display:grid;grid-template-columns:626px 1fr}
+.row>div{padding:0 18px;min-width:0}
 .req{background:#211B42;color:#EDEAFB}
-.bar{height:60px;font:500 21px/60px GM;white-space:pre}
+.bar{height:60px;font:500 23px/60px GM;white-space:pre}
 .bar>div{border-bottom:2px solid #DDD7F4}.bar .req{color:#F7F5FF;border-color:#3B3366}
-.body{height:582px;display:flex;flex-direction:column}
-.body .row>div{padding-top:14px;font:400 19px/26px GM;white-space:pre}
-.body .row:last-child{flex:1}
-.body .row+.row>div{border-top:2px solid #DDD7F4}.body .row+.row>.req{border-color:#3B3366}
+.body{height:582px}
+.body .row{height:100%}
+.body .row>div{padding-top:22px;padding-bottom:22px;font:400 21.8px/35px GM;white-space:pre}
 .off>span{visibility:hidden}
 .a{color:#5145DD;font-weight:600}.s{color:#A8471C}.k{color:#5145DD}
 .dim{color:#9A93BE}.hi{color:#A79FF8}.or{color:#F0A37E}
 .cap{position:absolute;left:484px;width:1076px;top:706px;text-align:center;font-size:31px;font-weight:500;letter-spacing:-.005em;white-space:nowrap}
 `;
 
-// `shown` counts the cells revealed, left to right and then down: method, request, method, request.
-const html = (i, shown) => {
-  const rows = ITEMS[i].requests.map((r, n) => {
-    const hidden = cell => (2 * n + cell < shown ? '' : ' off');
-    return `<div class="row"><div class="code${hidden(0)}"><span>${paint(method(r.path.split('?')[0]))}</span></div>` +
-      `<div class="req${hidden(1)}"><span>${lines(r).join('\n')}</span></div></div>`;
-  });
+// `shown` counts the cells revealed: 1 is the method alone, 2 adds its request.
+const html = (i, n, shown) => {
+  const r = ITEMS[i].requests[n];
+  const hidden = cell => (cell < shown ? '' : ' off');
   return `<!doctype html><meta charset="utf-8"><style>${css()}</style>
 <div class="frame"></div><div class="edge"></div>
 <div class="left"><div class="org"><img src="${avatar()}">Daily Coding Problem</div>
-<div class="name">ChatGPT Spring<br>Boot Starter</div><div class="sub">An HTTP API in front of OpenAI</div><div class="rule"></div>
+<div class="name">ChatGPT Starter</div><div class="sub">An HTTP API in front of OpenAI</div><div class="rule"></div>
 ${ITEMS.map((x, j) => `<div class="item${j === i ? ' on' : ''}">${x.label}</div>`).join('')}</div>
 <div class="win"><div class="row bar"><div>${path.basename(CONTROLLER)}</div><div class="req">/api/v1/chatgpt</div></div>
-<div class="body">${rows.join('')}</div></div>
+<div class="body"><div class="row"><div class="code${hidden(0)}"><span>${paint(method(r.path.split('?')[0]))}</span></div>
+<div class="req${hidden(1)}"><span>${lines(r).join('\n')}</span></div></div></div></div>
 <div class="cap">${ITEMS[i].caption}</div>`;
 };
 
@@ -197,26 +195,34 @@ async function draw() {
   try {
     const page = await browser.newPage();
     await page.setViewport({ width: W, height: H });
-    const shot = async (i, shown, name) => {
-      await page.setContent(html(i, shown), { waitUntil: 'load' });
+    const shot = async (i, n, shown, name) => {
+      await page.setContent(html(i, n, shown), { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready);
       const clipped = await page.evaluate(() => {
-        const wide = [...document.querySelectorAll('.name,.item,.cap,.row>div')].some(e => e.scrollWidth > e.clientWidth);
-        const body = document.querySelector('.body');
-        return wide || body.scrollHeight > body.clientHeight;
+        const wide = [...document.querySelectorAll('.name,.item,.cap,.bar>div')].some(e => e.scrollWidth > e.clientWidth);
+        // Measured against the padded area: scrollWidth ignores text that only runs into the padding.
+        return wide || [...document.querySelectorAll('.body .row>div')].some(cell => {
+          const box = cell.getBoundingClientRect();
+          const pad = getComputedStyle(cell);
+          const text = cell.firstElementChild.getBoundingClientRect();
+          return text.right > box.right - parseFloat(pad.paddingRight) ||
+            text.bottom > box.bottom - parseFloat(pad.paddingBottom);
+        });
       });
-      if (clipped) throw new Error(`Banner state ${i} does not fit.`);
+      if (clipped) throw new Error(`Banner state ${i}.${n} does not fit.`);
       await page.screenshot({ path: path.join(OUT, name) });
     };
-    await shot(0, 4, 'banner.png');
+    await shot(0, 0, 2, 'banner.png');
     let list = '';
     let frame = 0;
     for (let i = 0; i < ITEMS.length; i++) {
-      for (const [shown, duration] of [[1, 0.5], [2, 0.6], [3, 0.5], [4, 2.8]]) {
-        const name = `${String(frame++).padStart(3, '0')}.png`;
-        await shot(i, shown, name);
-        list += `file '${name}'\nduration ${duration}\n`;
-        seconds += duration;
+      for (let n = 0; n < ITEMS[i].requests.length; n++) {
+        for (const [shown, duration] of [[1, 0.6], [2, 2.6]]) {
+          const name = `${String(frame++).padStart(3, '0')}.png`;
+          await shot(i, n, shown, name);
+          list += `file '${name}'\nduration ${duration}\n`;
+          seconds += duration;
+        }
       }
     }
     // The concat demuxer ignores the last duration unless the last frame is listed again.
