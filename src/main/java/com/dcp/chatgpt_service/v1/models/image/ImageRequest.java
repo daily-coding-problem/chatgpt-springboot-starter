@@ -1,7 +1,6 @@
 package com.dcp.chatgpt_service.v1.models.image;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -15,12 +14,12 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ImageRequest {
+	private String model;
 	private String prompt;
 	private Integer n;
 	private String size;
 
-	@JsonProperty("response_format")
-	private String responseFormat;
+	private String quality;
 
 	private String user;
 }

@@ -22,19 +22,21 @@ public interface ChatGPTService {
 	MultiChatResponse multiChatRequest(MultiChatRequest multiChatRequest);
 
 	/**
-	 * @param prompt A text description of the desired image(s). The maximum length is 1000 characters.
-	 * @return generated image url
+	 * @param prompt  A text description of the desired image. The maximum length is 32000 characters.
+	 * @param quality One of OpenAI's image quality values, or null for the configured one.
+	 * @return the generated image as base64 data
 	 */
-	String generateImage(String prompt);
+	String generateImage(String prompt, String quality);
 
 	/**
-	 * @param prompt A text description of the desired image(s). The maximum length is 1000 characters.
-	 * @param n      The number of images to generate. Must be between 1 and 10.
-	 * @param size   The size of the generated images. Must be one of ImageFormat.SMALL("256x256"), ImageFormat.MEDIUM("512x512"), ImageFormat.LARGE("1024x1024").
-	 * @param format The format in which the generated images are returned. Must be one of ImageFormat.URL("url"), ImageFormat.BASE64("b64_json").
-	 * @return image url/base64 list
+	 * @param prompt  A text description of the desired image(s). The maximum length is 32000 characters.
+	 * @param n       The number of images to generate. Must be between 1 and 10.
+	 * @param size    The size of the generated images. Must be ImageSize.LARGE("1024x1024").
+	 * @param format  The format in which the generated images are returned. Must be ImageFormat.BASE64("b64_json").
+	 * @param quality One of OpenAI's image quality values, or null for the configured one.
+	 * @return the generated images as base64 data
 	 */
-	List<String> generateImage(String prompt, Integer n, ImageSize size, ImageFormat format);
+	List<String> generateImage(String prompt, Integer n, ImageSize size, ImageFormat format, String quality);
 
 	ImageResponse generateImageResponse(ImageRequest imageRequest);
 }

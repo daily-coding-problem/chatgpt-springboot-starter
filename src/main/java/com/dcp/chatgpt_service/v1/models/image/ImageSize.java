@@ -2,10 +2,11 @@ package com.dcp.chatgpt_service.v1.models.image;
 
 import lombok.Getter;
 
+/**
+ * OpenAI's current image models refuse fewer than 655,360 pixels, which rules out 256x256 and 512x512.
+ */
 @Getter
 public enum ImageSize {
-	SMALL("256x256"),
-	MEDIUM("512x512"),
 	LARGE("1024x1024");
 
 	private final String size;

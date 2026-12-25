@@ -61,7 +61,7 @@ docker compose build chatgpt-service
 
 **Environment Variables**
 
-Create a `.env` file in the project root with the content found in the [`.env.example`](/.env.example) file.
+Create a `.env` file in the project root with the content found in the [`.env.example`](/.env.example) file, and set `OPENAI_API_KEY` to your OpenAI key. Docker Compose reads this file.
 
 ## Usage
 
@@ -71,11 +71,14 @@ Start the service with Docker:
 docker compose up -d chatgpt-service && docker compose logs -f chatgpt-service
 ```
 
-Or without Docker:
+Or without Docker, where `.env` is not read by itself:
 
 ```sh
+set -a && . ./.env && set +a
 mvn spring-boot:run
 ```
+
+The API routes accept any caller, and each call is billed to your OpenAI key. Both ways of starting the service answer only on the computer that runs it. Without Docker, set `SERVER_ADDRESS=0.0.0.0` to let other devices call it.
 
 ## Running Tests
 

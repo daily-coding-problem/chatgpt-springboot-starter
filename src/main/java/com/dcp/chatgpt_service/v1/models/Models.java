@@ -4,7 +4,8 @@ import lombok.Getter;
 
 @Getter
 public enum Models {
-	GPT3("gpt-3.5-turbo-instruct");
+	CHAT("gpt-5.6-terra"),
+	IMAGE("gpt-image-2.6-flare");
 
 	private final String model;
 
