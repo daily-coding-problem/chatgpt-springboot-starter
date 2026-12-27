@@ -145,32 +145,34 @@ const font = f => `data:font/woff2;base64,${fs.readFileSync(require.resolve(f)).
 const avatar = () => `data:image/png;base64,${fs.readFileSync(path.join(HERE, 'avatar.png')).toString('base64')}`;
 
 const css = () => `
-@font-face{font-family:G;src:url(${font('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2')});font-weight:100 900}
+@font-face{font-family:LibreFranklin;src:url(data:font/ttf;base64,${fs.readFileSync(path.join(HERE, 'LibreFranklin.ttf')).toString('base64')});font-weight:100 900}
 @font-face{font-family:GM;src:url(${font('@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2')});font-weight:100 900}
 *{box-sizing:border-box;margin:0;padding:0;font-variant-ligatures:none}
-body{width:${W}px;height:${H}px;background:#F7F5FF;color:#211B42;font-family:G;overflow:hidden;position:relative;-webkit-font-smoothing:antialiased}
-.edge{position:absolute;left:0;top:0;bottom:0;width:16px;background:#5145DD}
-.frame{position:absolute;inset:0;border:2px solid #DDD7F4;border-left:0}
-.left{position:absolute;left:56px;top:48px;width:392px;bottom:48px}
-.org{display:flex;align-items:center;gap:14px;font-size:22px;font-weight:500;color:#615A7E}
-.org img{width:44px;height:44px;display:block}
-.name{font-size:50px;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin-top:22px}
-.sub{font-size:26px;line-height:1.25;color:#615A7E;margin-top:12px;text-wrap:balance}
-.rule{height:2px;background:#DDD7F4;margin:22px 0 18px}
-.item{height:62px;display:flex;align-items:center;font-size:31px;font-weight:500;color:#615A7E;padding-left:20px;border-radius:12px;margin-left:-4px;white-space:nowrap}
-.item.on{background:#5145DD;color:#fff;font-weight:600}
-.win{position:absolute;left:484px;top:40px;width:1076px;height:644px;border-radius:16px;overflow:hidden;border:2px solid #DDD7F4;background:#fff}
+body{width:${W}px;height:${H}px;background:#FFCDB8;color:#17121F;font-family:LibreFranklin;overflow:hidden;position:relative;-webkit-font-smoothing:antialiased}
+.frame{position:absolute;inset:0;border:4px solid #17121F}
+.left{position:absolute;left:56px;top:48px;width:392px;bottom:108px}
+.org{display:flex;align-items:center;gap:20px;font-size:22px;font-weight:500}
+.org img{width:58px;height:58px;display:block;margin:-7px}
+.name{font-size:50px;font-weight:800;letter-spacing:-.035em;line-height:1.08;margin-top:22px}
+.sub{font-size:26px;line-height:1.25;color:#17121F;margin-top:12px;text-wrap:balance}
+.rule{height:4px;background:#17121F;margin:22px 0 18px}
+.item{height:62px;display:flex;align-items:center;font-size:31px;font-weight:500;color:#17121F;padding-left:20px;margin-left:-4px;white-space:nowrap}
+.item.on{background:#5145DD;color:#fff;font-weight:700;box-shadow:inset 0 0 0 4px #17121F}
+.win{position:absolute;left:484px;top:40px;width:1076px;height:644px;box-shadow:0 0 0 2px #17121F;overflow:hidden;border:2px solid #17121F;background:#fff}
 .row{display:grid;grid-template-columns:626px 1fr}
 .row>div{padding:0 18px;min-width:0}
-.req{background:#211B42;color:#EDEAFB}
+.req{background:#17121F;color:#EDEAFB}
 .bar{height:60px;font:500 23px/60px GM;white-space:pre}
-.bar>div{border-bottom:2px solid #DDD7F4}.bar .req{color:#F7F5FF;border-color:#3B3366}
+.bar>div{border-bottom:2px solid #17121F}.bar .req{color:#fff;border-color:#3B3366}
 .body{height:582px}
 .body .row{height:100%}
 .body .row>div{padding-top:22px;padding-bottom:22px;font:400 21.8px/35px GM;white-space:pre}
 .off>span{visibility:hidden}
 .a{color:#5145DD;font-weight:600}.s{color:#A8471C}.k{color:#5145DD}
 .dim{color:#9A93BE}.hi{color:#A79FF8}.or{color:#F0A37E}
+.entry{position:absolute;left:56px;bottom:48px;display:flex}
+.entry i{width:46px;height:46px;margin:0 -4px 0 0;border:4px solid #17121F;background:#fff;font:800 29px/38px LibreFranklin;text-align:center}
+.entry i:last-child{background:linear-gradient(#fff,#fff) 50% 78%/52% 4px no-repeat #5145DD}
 .cap{position:absolute;left:484px;width:1076px;top:706px;text-align:center;font-size:31px;font-weight:500;letter-spacing:-.005em;white-space:nowrap}
 `;
 
@@ -179,10 +181,10 @@ const html = (i, n, shown) => {
   const r = ITEMS[i].requests[n];
   const hidden = cell => (cell < shown ? '' : ' off');
   return `<!doctype html><meta charset="utf-8"><style>${css()}</style>
-<div class="frame"></div><div class="edge"></div>
+<div class="frame"></div>
 <div class="left"><div class="org"><img src="${avatar()}">Daily Coding Problem</div>
 <div class="name">ChatGPT Starter</div><div class="sub">An HTTP API in front of OpenAI</div><div class="rule"></div>
-${ITEMS.map((x, j) => `<div class="item${j === i ? ' on' : ''}">${x.label}</div>`).join('')}</div>
+${ITEMS.map((x, j) => `<div class="item${j === i ? ' on' : ''}">${x.label}</div>`).join('')}</div><div class="entry"><i>S</i><i>T</i><i>A</i><i>R</i><i>T</i><i>E</i><i></i></div>
 <div class="win"><div class="row bar"><div>${path.basename(CONTROLLER)}</div><div class="req">/api/v1/chatgpt</div></div>
 <div class="body"><div class="row"><div class="code${hidden(0)}"><span>${paint(method(r.path.split('?')[0]))}</span></div>
 <div class="req${hidden(1)}"><span>${lines(r).join('\n')}</span></div></div></div></div>
