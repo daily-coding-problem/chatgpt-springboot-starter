@@ -1,4 +1,5 @@
 // Draws brand/banner.png and brand/banner.gif from a fresh run of this service. See README.md here.
+const crypto = require('crypto');
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
@@ -12,6 +13,8 @@ const CONTROLLER = 'src/main/java/com/dcp/chatgpt_service/v1/controllers/ChatGPT
 const W = 1600;
 const H = 800;
 const KEY = 'made-up-key';
+// The service refuses every request without its token, so each run makes its own throwaway one.
+const TOKEN = crypto.randomBytes(32).toString('hex');
 const CHAT_MODEL = 'gpt-5.6-terra';
 const CHAT = '/v1/chat/completions';
 const IMAGES = '/v1/images/generations';
@@ -58,7 +61,7 @@ function standIn(seen) {
 
 function startService(openai) {
   // Only these variables reach the service, so a real key in the builder's shell cannot.
-  const env = { PATH: process.env.PATH, HOME: process.env.HOME, OPENAI_API_KEY: KEY };
+  const env = { PATH: process.env.PATH, HOME: process.env.HOME, OPENAI_API_KEY: KEY, DCP_SERVICE_TOKEN: TOKEN };
   const java = process.env.JAVA_HOME ? path.join(process.env.JAVA_HOME, 'bin/java') : 'java';
   const child = spawn(java, ['-jar', path.join(ROOT, 'target/ChatGPTService.jar'),
     '--server.address=127.0.0.1', '--server.port=0',
@@ -91,7 +94,8 @@ async function runService() {
       const url = `http://127.0.0.1:${port}/api/v1/chatgpt/${request.path}`;
       const before = seen.length;
       const res = await fetch(url, {
-        method: 'POST', body: request.body, headers: request.type ? { 'content-type': request.type } : {} });
+        method: 'POST', body: request.body,
+        headers: { authorization: `Bearer ${TOKEN}`, ...(request.type && { 'content-type': request.type }) } });
       const call = seen[before];
       const model = request.calls !== CHAT || call?.model === CHAT_MODEL;
       if (!res.ok || call?.path !== request.calls || call.authorization !== `Bearer ${KEY}` || !model) {

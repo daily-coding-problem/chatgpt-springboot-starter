@@ -13,5 +13,6 @@ services:
         - PORT=${PORT:-8081}
         - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-*}
         - OPENAI_API_KEY=${OPENAI_API_KEY}
+        - DCP_SERVICE_TOKEN=${DCP_SERVICE_TOKEN:-}
     env_file:
         - .env
