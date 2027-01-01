@@ -2,7 +2,8 @@
 
 `brand/banner.png` and `brand/banner.gif` are drawn from a fresh run of the service. The build packages the jar, starts
 it on `127.0.0.1`, sends a request to each of its six addresses and draws each request beside the method in
-`ChatGPTControllerImpl.java` that takes it. A local stand-in takes the place of OpenAI and the key is made up, so the run
+`ChatGPTControllerImpl.java` that takes it. Each run makes its own `DCP_SERVICE_TOKEN` and sends it with every request;
+the pictures leave that header out. A local stand-in takes the place of OpenAI and the key is made up, so the run
 costs nothing and shows nothing about whether OpenAI accepts the calls the service makes. The build stops if an address
 refuses its request or the controller has no method for it.
 

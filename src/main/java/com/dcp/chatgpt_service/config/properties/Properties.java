@@ -17,6 +17,9 @@ public class Properties {
 	private final Cors cors = new Cors();
 
 	@Setter
+	private String serviceToken;
+
+	@Setter
 	public static class Cors {
 		private String allowedOrigins = "*";
 

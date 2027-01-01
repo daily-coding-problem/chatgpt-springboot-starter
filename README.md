@@ -75,6 +75,16 @@ docker compose build chatgpt-service
 
 Create a `.env` file in the project root with the content found in the [`.env.example`](/.env.example) file, and set `OPENAI_API_KEY` to your OpenAI key. Docker Compose reads this file.
 
+**Service Token**
+
+Each call is billed to your OpenAI key, so the service answers only callers that send a secret you choose. Set `DCP_SERVICE_TOKEN` in `.env` to a long random value, such as the output of `openssl rand -hex 32`, and never commit it. Every request needs this header:
+
+```
+Authorization: Bearer <DCP_SERVICE_TOKEN>
+```
+
+Any other request is answered `401` and nothing is sent to OpenAI. While `DCP_SERVICE_TOKEN` is unset or empty, every request is refused.
+
 ## Usage
 
 Start the service with Docker:
@@ -90,7 +100,15 @@ set -a && . ./.env && set +a
 mvn spring-boot:run
 ```
 
-The API routes accept any caller, and each call is billed to your OpenAI key. Both ways of starting the service answer only on the computer that runs it. Without Docker, set `SERVER_ADDRESS=0.0.0.0` to let other devices call it.
+Then send a message. With Docker the port is 8081; without it, 8080:
+
+```sh
+set -a && . ./.env && set +a
+curl -H "Authorization: Bearer $DCP_SERVICE_TOKEN" -H "Content-Type: text/plain" \
+  -d "Explain recursion briefly." http://localhost:8081/api/v1/chatgpt/sendMessage
+```
+
+Both ways of starting the service answer only on the computer that runs it. Without Docker, set `SERVER_ADDRESS=0.0.0.0` to let other devices call it. The service speaks plain HTTP, so put HTTPS in front of it on any network where others could read the token.
 
 ## Running Tests
 

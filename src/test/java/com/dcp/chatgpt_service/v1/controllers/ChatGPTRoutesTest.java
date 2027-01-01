@@ -11,7 +11,10 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.web.ServerProperties;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.autoconfigure.web.servlet.MockMvcBuilderCustomizer;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -35,8 +38,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@TestPropertySource("file:.env.example")
+@TestPropertySource(locations = "file:.env.example", properties = "DCP_SERVICE_TOKEN=made-up-service-token")
 public class ChatGPTRoutesTest {
+
+	@TestConfiguration
+	static class PermittedCaller {
+		@Bean
+		MockMvcBuilderCustomizer sendsTheServiceToken() {
+			return service -> service.defaultRequest(post("/").header("Authorization", "Bearer made-up-service-token"));
+		}
+	}
 
 	@Autowired
 	private MockMvc service;
